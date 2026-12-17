@@ -4,10 +4,11 @@ import 'package:edpapp/application/view/widget/carousel-1.dart';
 import 'package:edpapp/application/view/widget/carousel-2.dart';
 import 'package:edpapp/common/app_colors.dart';
 import 'package:edpapp/common/app_images.dart';
+import 'package:edpapp/common/video_service.dart';
 import 'package:edpapp/core/utils/custom_button.dart';
 import 'package:edpapp/core/utils/custom_text.dart';
 import 'package:edpapp/features/home/application/home_bloc.dart';
-import 'package:edpapp/features/home/presentation/widgets/iframe_widget.dart';
+import 'package:edpapp/features/enviroportal/presentation/pages/enviroportal_map_screen.dart';
 import 'package:edpapp/l10n/app_localizations.dart';
 import 'package:edpapp/user_profile/user_repository/user_repository.dart';
 import 'package:flutter/material.dart';
@@ -26,23 +27,18 @@ class BaseMapPage extends StatefulWidget {
 }
 
 class _BaseMapPageState extends State<BaseMapPage> {
-  late VideoPlayerController _controller;
+  VideoPlayerController get _controller =>
+      VideoService.instance.controller ??
+      VideoPlayerController.asset("assets/video/EDP_video.mp4");
 
   @override
   void initState() {
     super.initState();
-    //UserRepository().getUserProfile(widget.userId);
-    _controller = VideoPlayerController.asset(
-      "assets/video/EDP_video.mp4",
-      // 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-    )..initialize().then((_) {
-        // Once the video is initialized, autoplay and loop it
-        _controller
-          ..setVolume(0.0)
-          ..setLooping(true)
-          ..play();
-        setState(() {});
+    if (VideoService.instance.controller == null) {
+      VideoService.instance.initialize().then((_) {
+        if (mounted) setState(() {});
       });
+    }
   }
 
   final String phoneNumber = "800555";
@@ -76,18 +72,6 @@ class _BaseMapPageState extends State<BaseMapPage> {
     }
   }
 
-  final String iframeHtml = '''
-    <iframe
-      width="100%"
-      height="400"
-      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3153.086579795315!2d-122.08408928468198!3d37.42206577982527!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808fb5d94b7d3e2f%3A0x7ec8476cd5d3b29e!2sGoogleplex!5e0!3m2!1sen!2sus!4v1684175581617!5m2!1sen!2sus"
-      frameborder="0"
-      style="border:0;"
-      allowfullscreen
-      aria-hidden="false"
-      tabindex="0">
-    </iframe>
-  ''';
   @override
   Widget build(BuildContext context) {
     final applicationProvider = Provider.of<ApplicationProvider>(context);
@@ -171,8 +155,9 @@ class _BaseMapPageState extends State<BaseMapPage> {
                                         )
                                       : Container(
                                           height: 500, // Placeholder height
-                                          color: Colors
-                                              .black, // Placeholder background
+                                          color: Theme.of(context).brightness == Brightness.dark
+                                              ? Color(0XFF121213)
+                                              : Color(0XFFEDF6F4), // Placeholder background
                                           child: Center(
                                               child:
                                                   CircularProgressIndicator()), // Loading indicator
@@ -365,7 +350,7 @@ class _BaseMapPageState extends State<BaseMapPage> {
                                 ),
                               ),
                             ),
-                            WebViewIframeExample(),
+                            _MapEntryCard(),
                             SizedBox(height: 100),
                           ],
                         ),
@@ -637,7 +622,7 @@ class _BaseMapPageState extends State<BaseMapPage> {
                                 ),
                               ),
                             ),
-                            WebViewIframeExample(),
+                            _MapEntryCard(),
                             SizedBox(height: 100),
                           ],
                         ),
@@ -645,6 +630,117 @@ class _BaseMapPageState extends State<BaseMapPage> {
                     ),
                   ],
                 )),
+    );
+  }
+}
+
+/// Tappable card that opens the native ArcGIS map screen full-screen.
+/// Replaces the old WebView iframe widget.
+class _MapEntryCard extends StatelessWidget {
+  const _MapEntryCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => Navigator.pushNamed(context, EnviroportalMapScreen.routeName),
+        child: Container(
+          height: 180,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF004975), Color(0xFF0c8355)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.18),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              // Background map icon
+              Positioned(
+                right: -10,
+                bottom: -10,
+                child: Icon(
+                  Icons.map_outlined,
+                  size: 140,
+                  color: Colors.white.withOpacity(0.08),
+                ),
+              ),
+              // Content
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.map, color: Colors.white, size: 28),
+                        const SizedBox(width: 10),
+                        const Text(
+                          'Enviroportal Map',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Omnes',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Text(
+                      'Explore environmental layers, search locations,\nand identify features on the map.',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                        fontFamily: 'Omnes',
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Row(
+                            children: [
+                              Text(
+                                'Open Map',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontFamily: 'Omnes',
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              SizedBox(width: 6),
+                              Icon(Icons.arrow_forward,
+                                  color: Colors.white, size: 16),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

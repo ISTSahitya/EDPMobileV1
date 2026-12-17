@@ -25,16 +25,16 @@ class Application {
 
   factory Application.fromJson(Map<String, dynamic> json) {
     return Application(
-      id: json['id'],
-      appName: json['appName'],
-      appDesc: json['appDesc'],
-      appNameAr: json['appName_ar'],
-      appDescAr: json['appDesc_ar'],
-      imageName: json['imageName'],
-      imageId: json['linkImageID'],
-      url: json['url'],
-      isSecured: json['isSecured'],
-      status: json['status'],
+      id: json['id'] ?? 0,
+      appName: json['appName'] ?? '',
+      appDesc: json['appDesc'] ?? '',
+      appNameAr: json['appName_ar'] ?? '',
+      appDescAr: json['appDesc_ar'] ?? '',
+      imageName: json['imageName'] ?? '',
+      imageId: json['linkImageID'] ?? 0,
+      url: json['url'] ?? '',
+      isSecured: json['isSecured'] ?? 0,
+      status: json['status'] ?? 0,
     );
   }
 }
@@ -63,15 +63,15 @@ class ThemeModel {
 
   factory ThemeModel.fromJson(Map<String, dynamic> json) {
     return ThemeModel(
-      id: json['id'],
-      themeName: json['themeName'],
-      themeDesc: json['themeDesc'],
-      themeNameAr: json['themeName_ar'],
-      themeDescAr: json['themeDesc_ar'],
-      imageName: json['imageName'],
-      imageId: json['linkImageId'],
-      url: json['url'],
-      status: json['status'],
+      id: json['id'] ?? 0,
+      themeName: json['themeName'] ?? '',
+      themeDesc: json['themeDesc'] ?? '',
+      themeNameAr: json['themeName_ar'] ?? '',
+      themeDescAr: json['themeDesc_ar'] ?? '',
+      imageName: json['imageName'] ?? '',
+      imageId: json['linkImageId'] ?? 0,
+      url: json['url'] ?? '',
+      status: json['status'] ?? 0,
     );
   }
 }

@@ -35,6 +35,7 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  arcgis_maps: ^200.6.0
   dio: ^5.7.0
   dartz: ^0.10.1
   # flutter:
@@ -56,7 +57,7 @@ dependencies:
   cached_network_image: ^3.3.1
   dropdown_button2: ^2.3.9
   infinite_carousel: ^1.1.1
-  share_plus: ^7.2.1 
+  share_plus: ^7.2.1
 
   # State Management
   bloc: ^8.1.4
@@ -90,6 +91,11 @@ dependencies:
   # video_player: ^2.3.0
   # image_gallery_saver: 2.0.1
   
+
+dependency_overrides:
+  # image 4.11.0 uses ZLibDecoder().decodeLazy() which was added in archive 4.0.10.
+  # Force a compatible version since the solver picked 4.0.9.
+  archive: ^4.0.10
 
 dev_dependencies:
   flutter_test:
@@ -145,6 +151,7 @@ flutter:
     - assets/images/phone.png
     - assets/images/mail.png
     - assets/images/splashLogo.png
+    - assets/images/splashLogo1.png
     - assets/video/splash.mp4
     - assets/video/homeVid.mp4
     - assets/video/EDP_video.mp4

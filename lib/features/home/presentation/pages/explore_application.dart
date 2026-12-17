@@ -1,4 +1,6 @@
 import 'package:edpapp/application/application_provider/application_provider.dart';
+import 'package:edpapp/core/utils/app_image.dart';
+import 'package:edpapp/features/enviroportal/presentation/pages/enviroportal_map_screen.dart';
 import 'package:edpapp/common/api_constants.dart';
 import 'package:edpapp/core/utils/custom_divider.dart';
 import 'package:edpapp/core/utils/custom_loader.dart';
@@ -52,7 +54,7 @@ class _ExploreApplicationState extends State<ExploreApplication> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final applicationProvider =
           Provider.of<ApplicationProvider>(context, listen: false);
-      applicationProvider.fetchApplications(widget.userId);
+      applicationProvider.fetchApplications();
     });
   }
 
@@ -139,37 +141,40 @@ Widget feedBack(
                                             final imageitem =
                                                 applicationProvider
                                                     .applications;
-                                            String appUrl = item.url;
-                                if (item.url ==
-                                        '${ApiConstants.SITE_URL}/edpweb/eadadmin' ||
-                                    item.url ==
-                                        '${ApiConstants.SITE_URL}/edpweb/map') {
-                                  // if (userId != null) {
-                                    appUrl =
-                                        '$appUrl?token=$token&adtoken=$adToken&language=$selectedLanguage&theme=${selectedtheme == true ? 'dark' : 'light'}';
-                                  // }
-                                }
+                                            // Resolve relative URLs against SITE_URL
+                                            final rawUrl = item.url.startsWith('http')
+                                                ? item.url
+                                                : '${ApiConstants.SITE_URL}/edpweb${item.url}';
+                                            String appUrl = '$rawUrl?language=$selectedLanguage&theme=${selectedtheme == true ? 'dark' : 'light'}&token=$token&adtoken=$adToken';
                                             return Padding(
                                               padding:
                                                   const EdgeInsets.all(8.0),
                                               child: GestureDetector(
                                                 onTap: () {
-                                                  Navigator.push(
+                                                  if (item.url.trimRight().replaceAll(RegExp(r'/+$'), '').endsWith('/map')) {
+                                                    Navigator.push(
                                                       context,
                                                       MaterialPageRoute(
-                                                          builder:
-                                                              (context) =>
-                                                                  WebViewScreen(
-                                                                    url: appUrl,
-                                                                    text: context.read<HomeBloc>().textDirection ==
-                                                                            'rtl'
-                                                                        ? item
-                                                                            .appNameAr
-                                                                        : item
-                                                                            .appName,
-                                                                    //  AppLocalizations.of(context)!
-                                                                    //     .applicationName,
-                                                                  )));
+                                                        builder: (_) => EnviroportalMapScreen(
+                                                          title: context.read<HomeBloc>().textDirection == 'rtl'
+                                                              ? item.appNameAr
+                                                              : item.appName,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  } else {
+                                                    Navigator.push(
+                                                      context,
+                                                      MaterialPageRoute(
+                                                        builder: (_) => WebViewScreen(
+                                                          url: appUrl,
+                                                          text: context.read<HomeBloc>().textDirection == 'rtl'
+                                                              ? item.appNameAr
+                                                              : item.appName,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }
                                                   print("Web View Open");
                                                 },
                                                 child: Container(
@@ -209,13 +214,11 @@ Widget feedBack(
                                                                 BorderRadius
                                                                     .circular(
                                                                         10),
-                                                            child:
-                                                                Image.network(
-                                                              "${ApiConstants.GETIMAGE}/${item.imageId}",
-                                                              height: 106,
-                                                              width: 140,
-                                                              fit: BoxFit.cover,
-                                                            ),
+                                                            child: AppImage(
+                                                            imageId: item.imageId,
+                                                            height: 106,
+                                                            width: 140,
+                                                          ),
                                                           ),
                                                         ),
                                                         SizedBox(width: 16),
@@ -360,6 +363,7 @@ Widget feedBack(
     ),
   );
 }
+
 
 bool _isFeedbackFormEmpty(BuildContext context) {
   final homeBloc = context.read<HomeBloc>();

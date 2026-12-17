@@ -1144,7 +1144,11 @@ class _WebViewScreenState extends State<WebViewScreen> {
 
         ),
       )
-      ..loadRequest(Uri.parse(widget.url));
+      ..loadRequest(Uri.parse(
+        widget.url.startsWith('http')
+            ? widget.url
+            : 'https://edp.ead.ae/edpweb${widget.url}',
+      ));
   }
 
   @override
@@ -1240,7 +1244,11 @@ class _WebViewScreenState extends State<WebViewScreen> {
 },
         ),
       )
-      ..loadRequest(Uri.parse(widget.url));
+      ..loadRequest(Uri.parse(
+        widget.url.startsWith('http')
+            ? widget.url
+            : 'https://edp.ead.ae/edpweb${widget.url}',
+      ));
   }
 
   @override

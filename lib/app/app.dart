@@ -3,6 +3,7 @@ import 'package:edpapp/features/home/presentation/pages/landing_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../common/common.dart';
+import 'package:edpapp/common/video_service.dart';
 import '../core/utils/connectivity_check.dart';
 import '../core/utils/custom_loader.dart';
 import '../features/home/application/home_bloc.dart';
@@ -67,7 +68,9 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    VideoService.instance.initialize();
     Timer(Duration(seconds: 3), () {
+      if (!mounted) return;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => OnboardingScreen()),

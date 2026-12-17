@@ -1,4 +1,5 @@
 import 'package:edpapp/app/app.dart';
+import 'package:edpapp/features/enviroportal/presentation/pages/enviroportal_map_screen.dart';
 import 'package:edpapp/features/home/presentation/pages/my_info_page.dart';
 import 'package:flutter/material.dart';
 import '../features/home/presentation/pages/support_page.dart';
@@ -66,6 +67,14 @@ class AppRoutes {
       case CopyRightsPage.routeName:
         pageRoute = MaterialPageRoute(
           builder: (context) => const CopyRightsPage(),
+        );
+        break;
+      case EnviroportalMapScreen.routeName:
+        pageRoute = MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (context) => const EnviroportalMapScreen(
+            title: 'Enviroportal Map',
+          ),
         );
         break;
       default:

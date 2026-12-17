@@ -10,7 +10,7 @@ Future<void> commonSetup() async {
   SystemChrome.setPreferredOrientations(
       [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
   ConnectivityService().initialize();
-  // await locator.init();
+  await locator.init();
 
   // Bloc.observer = const SimpleBlocObserver();
 }

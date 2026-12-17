@@ -16,12 +16,12 @@ class ApplicationProvider extends ChangeNotifier {
   String get errorMessage => _errorMessage;
 
   // Fetch applications
-  Future<void> fetchApplications(int userId) async {
+  Future<void> fetchApplications() async {
     _isLoading = true;
     notifyListeners();
-    
+
     try {
-      _applications = await applicationRepository.getApplications(userId);
+      _applications = await applicationRepository.getApplications();
       _errorMessage = '';
     } catch (e) {
       _errorMessage = 'Failed to load applications';
@@ -30,12 +30,12 @@ class ApplicationProvider extends ChangeNotifier {
     _isLoading = false;
     notifyListeners();
   }
-  Future<void> fetchThemes(int userId) async {
+  Future<void> fetchThemes() async {
     _isLoading = true;
     notifyListeners();
 
     try {
-      _themes = await applicationRepository.getThemes(userId);
+      _themes = await applicationRepository.getThemes();
       _errorMessage = '';
     } catch (e) {
       _errorMessage = 'Failed to load themes';

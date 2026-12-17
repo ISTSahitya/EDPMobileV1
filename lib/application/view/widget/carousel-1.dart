@@ -4,16 +4,17 @@ import 'package:edpapp/common/app_colors.dart';
 import 'package:edpapp/common/local_data.dart';
 import 'package:edpapp/core/utils/custom_button.dart';
 import 'package:edpapp/core/utils/custom_loader.dart';
+import 'package:edpapp/features/enviroportal/presentation/pages/enviroportal_map_screen.dart';
 import 'package:edpapp/features/home/application/home_bloc.dart';
 import 'package:edpapp/features/home/presentation/pages/book_marks_page.dart';
 import 'package:edpapp/features/home/presentation/pages/explore_application.dart';
 import 'package:edpapp/features/home/presentation/pages/profile_menu.dart';
 import 'package:edpapp/l10n/app_localizations.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class CarouselWidget_1 extends StatefulWidget {
   final int userId;
@@ -39,7 +40,7 @@ class _CarouselWidget_1State extends State<CarouselWidget_1> {
     loadLanguage();
      WidgetsBinding.instance.addPostFrameCallback((_) {
       final applicationProvider = Provider.of<ApplicationProvider>(context, listen: false);
-      applicationProvider.fetchApplications(widget.userId);
+      applicationProvider.fetchApplications();
     });
   }
   String? selectedLanguage;
@@ -151,12 +152,8 @@ Future<void> _loadUserId() async {
                             final title = context.read<HomeBloc>().textDirection == 'rtl' ? item.appNameAr : item.appName;
                             final description = context.read<HomeBloc>().textDirection == 'rtl' ? item.appDescAr : item.appDesc;
                             final imageUrl = '${ApiConstants.GETIMAGE}/${item.imageId}';
-                              String appUrl = item.url;
-                                        if(item.url == '${ApiConstants.SITE_URL}/edpweb/eadadmin'||item.url == '${ApiConstants.SITE_URL}/edpweb/map'){
-                                          // if(userId != null){
-                                            appUrl = '$appUrl?token=$token&adtoken=$adToken&language=$selectedLanguage&theme=${selectedtheme == true ? 'dark' : 'light'}';
-                                          // }
-                                        }
+                              final _rawUrl = item.url.startsWith('http') ? item.url : '${ApiConstants.SITE_URL}/edpweb${item.url}';
+                              String appUrl = '$_rawUrl?language=$selectedLanguage&theme=${selectedtheme == true ? 'dark' : 'light'}&token=${token ?? ''}&adtoken=${adToken ?? ''}';
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 20),
                               child: Container(
@@ -181,42 +178,28 @@ Future<void> _loadUserId() async {
                                   imageUrl: imageUrl,
                                   // appUrl: appUrl,
                                   // imageonTap: () => launchUrl(Uri.parse(appUrl)),
-                                  imageonTap: () { 
-                                             Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => WebViewScreen(
-                                          url:appUrl,
-                                          text: isRTL ? item.appNameAr : item.appName,
-                                          // text: context.read<HomeBloc>().textDirection == 'rtl' ? item.appNameAr : item.appName,
-                                        ) ) );
-                                        print("Web View Open");
-                                        },
-                                  // nameonTap: () => launchUrl(Uri.parse(appUrl)),
-                                  nameonTap:  () { 
-                                             Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => WebViewScreen(
-                                          url:appUrl,
-                                          text: isRTL ? item.appNameAr : item.appName,
-                                          // text: context.read<HomeBloc>().textDirection == 'rtl' ? item.appNameAr : item.appName,
-                                        ) ) );
-                                        print("Web View Open");
-                                        },
+                                  imageonTap: () {
+                                    if (item.url.trimRight().replaceAll(RegExp(r'/+$'), '').endsWith('/map')) {
+                                      Navigator.push(context, MaterialPageRoute(builder: (_) => EnviroportalMapScreen(title: isRTL ? item.appNameAr : item.appName)));
+                                    } else {
+                                      Navigator.push(context, MaterialPageRoute(builder: (_) => WebViewScreen(url: appUrl, text: isRTL ? item.appNameAr : item.appName)));
+                                    }
+                                  },
+                                  nameonTap: () {
+                                    if (item.url.trimRight().replaceAll(RegExp(r'/+$'), '').endsWith('/map')) {
+                                      Navigator.push(context, MaterialPageRoute(builder: (_) => EnviroportalMapScreen(title: isRTL ? item.appNameAr : item.appName)));
+                                    } else {
+                                      Navigator.push(context, MaterialPageRoute(builder: (_) => WebViewScreen(url: appUrl, text: isRTL ? item.appNameAr : item.appName)));
+                                    }
+                                  },
                                    explore:  InkWell(
-                                    // onTap: () => launchUrl(Uri.parse(appUrl)),
-                                   onTap: () { 
-                                             Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => WebViewScreen(
-                                          url:appUrl,
-                                          text: isRTL ? item.appNameAr : item.appName,
-                                          // text: context.read<HomeBloc>().textDirection == 'rtl' ? item.appNameAr : item.appName,
-                                        ) ) );
-                                        print("Web View Open");
-                                        },
+                                   onTap: () {
+                                    if (item.url.trimRight().replaceAll(RegExp(r'/+$'), '').endsWith('/map')) {
+                                      Navigator.push(context, MaterialPageRoute(builder: (_) => EnviroportalMapScreen(title: isRTL ? item.appNameAr : item.appName)));
+                                    } else {
+                                      Navigator.push(context, MaterialPageRoute(builder: (_) => WebViewScreen(url: appUrl, text: isRTL ? item.appNameAr : item.appName)));
+                                    }
+                                   },
                                           child: Row(
                                             // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
@@ -345,14 +328,8 @@ Future<void> _loadUserId() async {
                             final title = context.read<HomeBloc>().textDirection == 'rtl' ? item.appNameAr : item.appName;
                             final description = context.read<HomeBloc>().textDirection == 'rtl' ? item.appDescAr : item.appDesc;
                             final imageUrl = '${ApiConstants.GETIMAGE}/${item.imageId}';
-                        String appUrl = item.url;
-                          
-                                if (item.url == '${ApiConstants.SITE_URL}/edpweb/eadadmin' ||
-                                    item.url == '${ApiConstants.SITE_URL}/edpweb/map') {
-                                  if (userId != null) {
-                                    appUrl = '$appUrl?token=$token&adtoken=$adToken&language=$selectedLanguage&theme=${selectedtheme == true ? 'dark' : 'light'}';
-                                  }
-                                }
+                        final _rawUrl = item.url.startsWith('http') ? item.url : '${ApiConstants.SITE_URL}/edpweb${item.url}';
+                        String appUrl = '$_rawUrl?language=$selectedLanguage&theme=${selectedtheme == true ? 'dark' : 'light'}&token=${token ?? ''}&adtoken=${adToken ?? ''}';
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 20),
                               child: Container(
@@ -377,42 +354,28 @@ Future<void> _loadUserId() async {
                                   imageUrl: imageUrl,
                                   // appUrl: appUrl,
                                 //  imageonTap: () => launchUrl(Uri.parse(appUrl)),
-                                  imageonTap: () { 
-                                             Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => WebViewScreen(
-                                          url:appUrl,
-                                          text: isRTL ? item.appNameAr : item.appName,
-                                          // text: context.read<HomeBloc>().textDirection == 'rtl' ? item.appNameAr : item.appName,
-                                        ) ) );
-                                        print("Web View Open");
-                                        },
-                                  // nameonTap: () => launchUrl(Uri.parse(appUrl)),
-                                  nameonTap:  () { 
-                                             Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => WebViewScreen(
-                                          url:appUrl,
-                                          text: isRTL ? item.appNameAr : item.appName,
-                                          // text: context.read<HomeBloc>().textDirection == 'rtl' ? item.appNameAr : item.appName,
-                                        ) ) );
-                                        print("Web View Open");
-                                        },
+                                  imageonTap: () {
+                                    if (item.url.trimRight().replaceAll(RegExp(r'/+$'), '').endsWith('/map')) {
+                                      Navigator.push(context, MaterialPageRoute(builder: (_) => EnviroportalMapScreen(title: isRTL ? item.appNameAr : item.appName)));
+                                    } else {
+                                      Navigator.push(context, MaterialPageRoute(builder: (_) => WebViewScreen(url: appUrl, text: isRTL ? item.appNameAr : item.appName)));
+                                    }
+                                  },
+                                  nameonTap: () {
+                                    if (item.url.trimRight().replaceAll(RegExp(r'/+$'), '').endsWith('/map')) {
+                                      Navigator.push(context, MaterialPageRoute(builder: (_) => EnviroportalMapScreen(title: isRTL ? item.appNameAr : item.appName)));
+                                    } else {
+                                      Navigator.push(context, MaterialPageRoute(builder: (_) => WebViewScreen(url: appUrl, text: isRTL ? item.appNameAr : item.appName)));
+                                    }
+                                  },
                                    explore:  InkWell(
-                                    // onTap: () => launchUrl(Uri.parse(appUrl)),
-                                   onTap: () { 
-                                             Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => WebViewScreen(
-                                          url:appUrl,
-                                          text: isRTL ? item.appNameAr : item.appName,
-                                          // text: context.read<HomeBloc>().textDirection == 'rtl' ? item.appNameAr : item.appName,
-                                        ) ) );
-                                        print("Web View Open");
-                                        },
+                                   onTap: () {
+                                    if (item.url.trimRight().replaceAll(RegExp(r'/+$'), '').endsWith('/map')) {
+                                      Navigator.push(context, MaterialPageRoute(builder: (_) => EnviroportalMapScreen(title: isRTL ? item.appNameAr : item.appName)));
+                                    } else {
+                                      Navigator.push(context, MaterialPageRoute(builder: (_) => WebViewScreen(url: appUrl, text: isRTL ? item.appNameAr : item.appName)));
+                                    }
+                                   },
                                           child: Row(
                                             // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
@@ -481,14 +444,8 @@ Future<void> _loadUserId() async {
                               final title = context.read<HomeBloc>().textDirection == 'rtl' ? item.appNameAr : item.appName;
                               final description = context.read<HomeBloc>().textDirection == 'rtl' ? item.appDescAr : item.appDesc;
                               final imageUrl = '${ApiConstants.GETIMAGE}/${item.imageId}';
-                          String appUrl = item.url;
-                            
-                                  if (item.url == '${ApiConstants.SITE_URL}/edpweb/eadadmin' ||
-                                      item.url == '${ApiConstants.SITE_URL}/edpweb/map') {
-                                    if (userId != null) {
-                                      appUrl = '$appUrl?token=$token&adtoken=$adToken&language=$selectedLanguage&theme=${selectedtheme == true ? 'dark' : 'light'}';
-                                    }
-                                  }
+                          final _rawUrl = item.url.startsWith('http') ? item.url : '${ApiConstants.SITE_URL}/edpweb${item.url}';
+                          String appUrl = '$_rawUrl?language=$selectedLanguage&theme=${selectedtheme == true ? 'dark' : 'light'}&token=${token ?? ''}&adtoken=${adToken ?? ''}';
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 20,left: 20),
                                 child: Container(
@@ -512,42 +469,33 @@ Future<void> _loadUserId() async {
                                     link: appUrl,
                                     imageUrl: imageUrl,
                                   //  imageonTap: () => launchUrl(Uri.parse(appUrl)),
-                                    imageonTap: () { 
-                                               Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => WebViewScreen(
-                                            url:appUrl,
-                                            text: isRTL ? item.appNameAr : item.appName,
-                                            // text: context.read<HomeBloc>().textDirection == 'rtl' ? item.appNameAr : item.appName,
-                                          ) ) );
-                                          print("Web View Open");
-                                          },
+                                    imageonTap: () {
+                                      if (item.url.trimRight().replaceAll(RegExp(r'/+$'), '').endsWith('/map')) {
+                                        Navigator.push(context, MaterialPageRoute(builder: (_) => EnviroportalMapScreen(title: isRTL ? item.appNameAr : item.appName)));
+                                      } else {
+                                        Navigator.push(context, MaterialPageRoute(builder: (_) => WebViewScreen(url: appUrl, text: isRTL ? item.appNameAr : item.appName)));
+                                        print("Web View Open");
+                                      }
+                                    },
                                     // nameonTap: () => launchUrl(Uri.parse(appUrl)),
-                                    nameonTap:  () { 
-                                               Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => WebViewScreen(
-                                            url:appUrl,
-                                            text: isRTL ? item.appNameAr : item.appName,
-                                            // text: context.read<HomeBloc>().textDirection == 'rtl' ? item.appNameAr : item.appName,
-                                          ) ) );
-                                          print("Web View Open");
-                                          },
+                                    nameonTap: () {
+                                      if (item.url.trimRight().replaceAll(RegExp(r'/+$'), '').endsWith('/map')) {
+                                        Navigator.push(context, MaterialPageRoute(builder: (_) => EnviroportalMapScreen(title: isRTL ? item.appNameAr : item.appName)));
+                                      } else {
+                                        Navigator.push(context, MaterialPageRoute(builder: (_) => WebViewScreen(url: appUrl, text: isRTL ? item.appNameAr : item.appName)));
+                                        print("Web View Open");
+                                      }
+                                    },
                                      explore:  InkWell(
                                       // onTap: () => launchUrl(Uri.parse(appUrl)),
-                                     onTap: () { 
-                                               Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => WebViewScreen(
-                                            url:appUrl,
-                                            text: isRTL ? item.appNameAr : item.appName,
-                                            // text: context.read<HomeBloc>().textDirection == 'rtl' ? item.appNameAr : item.appName,
-                                          ) ) );
-                                          print("Web View Open");
-                                          },
+                                     onTap: () {
+                                      if (item.url.trimRight().replaceAll(RegExp(r'/+$'), '').endsWith('/map')) {
+                                        Navigator.push(context, MaterialPageRoute(builder: (_) => EnviroportalMapScreen(title: isRTL ? item.appNameAr : item.appName)));
+                                      } else {
+                                        Navigator.push(context, MaterialPageRoute(builder: (_) => WebViewScreen(url: appUrl, text: isRTL ? item.appNameAr : item.appName)));
+                                        print("Web View Open");
+                                      }
+                                     },
                                             child: Row(
                                               // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
@@ -655,6 +603,12 @@ final isPortrait = MediaQuery.of(context).orientation == Orientation.portrait;
                   height:isPortrait ? size.width * 0.40 : size.width * 0.2,
                   width: double.infinity,
                   fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Image.asset(
+                    'assets/images/EAD_logo1.png',
+                    height: isPortrait ? size.width * 0.40 : size.width * 0.2,
+                    width: double.infinity,
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
             ),

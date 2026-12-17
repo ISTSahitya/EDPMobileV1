@@ -1,4 +1,5 @@
 import 'package:edpapp/application/application_provider/application_provider.dart';
+import 'package:edpapp/core/utils/app_image.dart';
 import 'package:edpapp/common/api_constants.dart';
 import 'package:edpapp/common/app_colors.dart';
 import 'package:edpapp/common/local_data.dart';
@@ -44,8 +45,8 @@ class _CataloguePageState extends State<CataloguePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final applicationProvider =
           Provider.of<ApplicationProvider>(context, listen: false);
-      applicationProvider.fetchApplications(widget.userId);
-      applicationProvider.fetchThemes(widget.userId);
+      applicationProvider.fetchApplications();
+      applicationProvider.fetchThemes();
     });
   }
 
@@ -113,24 +114,11 @@ class _CataloguePageState extends State<CataloguePage> {
                                 //   }
                                 // }
 
-Uri baseUri = Uri.parse(item.url);
-
-// Set default query parameters
-Map<String, String> queryParams = {'language': selectedLanguage ?? '','theme' : selectedtheme == true ? 'dark' : 'light',};
-
-// Add token/adtoken only for specific URLs
-if ((item.url == '${ApiConstants.SITE_URL}/edpweb/eadadmin' ||
-     item.url == '${ApiConstants.SITE_URL}/edpweb/map') &&
-    userId != null) {
-  queryParams.addAll({
-    'token': token ??'',
-    'adtoken': adToken ??'',
-    
-  });
-}
-
-// Build the final URL safely
-String appUrl = baseUri.replace(queryParameters: queryParams).toString();
+// Resolve relative URLs against SITE_URL
+final rawUrl = item.url.startsWith('http')
+    ? item.url
+    : '${ApiConstants.SITE_URL}/edpweb${item.url}';
+String appUrl = '$rawUrl?language=${selectedLanguage ?? ''}&theme=${selectedtheme == true ? 'dark' : 'light'}&token=${token ?? ''}&adtoken=${adToken ?? ''}';
 
                                 return Padding(
                                   padding: EdgeInsets.only(
@@ -176,11 +164,10 @@ String appUrl = baseUri.replace(queryParameters: queryParams).toString();
                                             child: ClipRRect(
                                               borderRadius:
                                                   BorderRadius.circular(10),
-                                              child: Image.network(
-                                                "${ApiConstants.GETIMAGE}/${item.imageId}",
+                                              child: AppImage(
+                                                imageId: item.imageId,
                                                 height: isTablet ? 140 : 106,
                                                 width: isTablet ? 180 : 140,
-                                                fit: BoxFit.cover,
                                               ),
                                             ),
                                           ),
@@ -302,3 +289,4 @@ String appUrl = baseUri.replace(queryParameters: queryParams).toString();
     );
   }
 }
+

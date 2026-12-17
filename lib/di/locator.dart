@@ -29,10 +29,6 @@ Future<void> init() async {
 
   // Home
   serviceLocator.registerFactory<HomeBloc>(() => HomeBloc());
-  // serviceLocator.registerLazySingleton<HomeApi>(() => HomeApi());
-  // serviceLocator.registerLazySingleton<HomeRepository>(
-  //     () => HomeRepositoryImpl(serviceLocator()));
-  // serviceLocator
-  //     .registerLazySingleton<HomeUsecase>(() => HomeUsecase(serviceLocator()));
+  serviceLocator.registerLazySingleton<HomeUsecase>(() => HomeUsecase());
 
 }

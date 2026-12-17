@@ -1,5 +1,6 @@
 import 'package:edpapp/application/application_provider/application_provider.dart';
 import 'package:edpapp/common/api_constants.dart';
+import 'package:edpapp/core/utils/app_image.dart';
 import 'package:edpapp/core/utils/custom_divider.dart';
 import 'package:edpapp/core/utils/custom_loader.dart';
 import 'package:edpapp/core/utils/custom_text.dart';
@@ -48,8 +49,8 @@ class _ExploreCatalogeState extends State<ExploreCataloge> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final applicationProvider =
           Provider.of<ApplicationProvider>(context, listen: false);
-      applicationProvider.fetchApplications(widget.userId);
-      applicationProvider.fetchThemes(widget.userId);
+      applicationProvider.fetchApplications();
+      applicationProvider.fetchThemes();
     });
   }
 
@@ -139,24 +140,10 @@ Widget aboutUs(
                                       //       '$appUrl?token=$token&adtoken=$adToken';
                                       // }
 
-Uri baseUri = Uri.parse(item.url);
-
-// Set default query parameters
-Map<String, String> queryParams = {'language': selectedLanguage ?? '','theme' : selectedtheme == true ? 'dark' : 'light',};
-
-// Add token/adtoken only for specific URLs
-if ((item.url == '${ApiConstants.SITE_URL}/edpweb/eadadmin' ||
-     item.url == '${ApiConstants.SITE_URL}/edpweb/map') &&
-    userId != null) {
-  queryParams.addAll({
-    'token': token ??'',
-    'adtoken': adToken ??'',
-    // 'theme' : selectedtheme == true ? 'dark' : 'light'
-  });
-}
-
-// Build the final URL safely
-String appUrl = baseUri.replace(queryParameters: queryParams).toString();
+final rawUrl = item.url.startsWith('http')
+    ? item.url
+    : '${ApiConstants.SITE_URL}/edpweb${item.url}';
+String appUrl = '$rawUrl?language=${selectedLanguage ?? ''}&theme=${selectedtheme == true ? 'dark' : 'light'}&token=${token ?? ''}&adtoken=${adToken ?? ''}';
                                       return Padding(
                                         padding: const EdgeInsets.all(8.0),
                                         child: GestureDetector(
@@ -209,11 +196,10 @@ String appUrl = baseUri.replace(queryParameters: queryParams).toString();
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               10),
-                                                      child: Image.network(
-                                                        "${ApiConstants.GETIMAGE}/${item.imageId}",
+                                                      child: AppImage(
+                                                        imageId: item.imageId,
                                                         height: 106,
                                                         width: 140,
-                                                        fit: BoxFit.cover,
                                                       ),
                                                     ),
                                                   ),
