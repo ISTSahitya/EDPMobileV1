@@ -3,16 +3,21 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  arcgis_maps
   audioplayers_windows
   connectivity_plus
+  desktop_webview_window
+  file_saver
   file_selector_windows
   flutter_inappwebview_windows
   flutter_secure_storage_windows
-  file_saver
+  geolocator_windows
   permission_handler_windows
   printing
-  url_launcher_windows
   share_plus
+  sqlite3_flutter_libs
+  url_launcher_windows
+  window_to_front
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
